@@ -1,0 +1,25 @@
+name: KiCad checks
+
+on:
+  push:
+    branches: [main]
+    paths: ["kicad/**", ".github/workflows/kicad.yml"]
+  pull_request:
+    paths: ["kicad/**", ".github/workflows/kicad.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: kicad/kicad:10.0.8
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Electrical rules (schematic)
+        run: kicad-cli sch erc kicad/fluxion.kicad_sch --severity-error --exit-code-violations -o erc.rpt || { cat erc.rpt; exit 1; }
+      - name: Design rules and schematic match (board)
+        run: kicad-cli pcb drc kicad/fluxion.kicad_pcb --schematic-parity --severity-error --exit-code-violations -o drc.rpt || { cat drc.rpt; exit 1; }

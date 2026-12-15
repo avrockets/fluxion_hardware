@@ -1,0 +1,13 @@
+# KiCad per-user state, backups and lock files
+*.kicad_prl
+*-backups/
+*.lck
+~*
+_autosave-*
+.history/
+fp-info-cache
+# Reports
+*.rpt
+# macOS
+.DS_Store
+build/

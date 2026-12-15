@@ -1,0 +1,8 @@
+* text=auto
+*.kicad_* text eol=lf
+*.wrl text -diff linguist-vendored
+*.zip binary
+*.pdf binary
+*.png binary
+# Exact files sent to the fab: never rewrite line endings
+fabrication/** -text
