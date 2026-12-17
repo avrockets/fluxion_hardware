@@ -128,7 +128,7 @@ SW1 is BOOT and SW2 is RESET. The full MCU pin table is in the [design notes](do
 ## Safety
 
 - **Never transmit without an antenna connected.** It can damage the radio.
-- **There is no fuse or power switch on the board.** Put an arming switch in the battery's positive lead.
+- **There is no fuse or power switch on the board.** Cut power with an arming switch in the battery's positive lead, or by unplugging the battery. Which one is still to be decided.
 - **Check battery polarity with a meter** before the first connection.
 - **Check one servo's wire order** against the S / + / − marks before plugging in all four.
 

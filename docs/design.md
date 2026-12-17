@@ -42,7 +42,7 @@ Pinouts and design values come from the manufacturer datasheets. Part numbers an
 | D6 | 1 | SMAJ6.0A | C2925489 | SMA | no | Servo rail TVS |
 | D2, D3 | 2 | B5819W | C8598 | SOD-123 | yes | Battery / USB power OR-ing |
 | D8 | 1 | B5819W | C8598 | SOD-123 | yes | Buzzer flyback diode |
-| D4 | 1 | KT-0603R (red) | C2286 | 0603 | yes | Status and USB-upload LED (firmware) |
+| D4 | 1 | KT-0603R (red) | C2286 | 0603 | yes | Status LED (firmware) |
 | D5 | 1 | KT-0603G (green) | C12624 | 0603 | no | Servo-power (armed) LED |
 | D7 | 1 | KT-0603Y (yellow) | C2287 | 0603 | no | Power LED, lit whenever 3V3 is up |
 | BZ1 | 1 | MLT-8530 passive magnetic buzzer, 2.7 kHz | C94599 | SMD 8.5 × 8.5 × 3 mm | no | Buzzer |
@@ -198,16 +198,16 @@ J2 USB VBUS ──────────────────────�
 ## 5. What firmware must do because of this hardware
 
 - Clock: 8 MHz crystal. PLL M = 8, N = 192, P = 2, Q = 4 gives 96 MHz core and 48 MHz USB.
-- USB: disable the OTG VBUS-sensing function and read PA9 as a plain input.
+- USB: disable the OTG VBUS-sensing function and leave PA9 as a plain input. The firmware does not read it.
 - Servos: hold PA0–PA3 low, set PA8 high to power the rail, then start PWM. Pulse 900–2100 µs, 1500 µs centre, 50–333 Hz.
 - Battery: warn below 6.6 V. The servo regulator needs about 6.3 V at the battery to hold 5 V at full servo load.
-- Battery and USB detect: compare PB0 and PA9 against thresholds (for example above 5.5 V for battery present, above 4 V for USB present). Diode leakage can put a small voltage on either divider when its source is absent.
+- Battery and USB detect: compare PB0 and PA9 against thresholds. The firmware uses PB0 only: above 3 V shows a battery, above 5.5 V allows the servos. Diode leakage can put a small voltage on either divider when its source is absent.
 - Radio: enable DIO2 as RF-switch control (it drives TXEN), drive RXEN high to receive and low to transmit or sleep, set DIO3 as the TCXO supply at 2.2 V.
 - Shared sensor bus: before any other SPI1 traffic, send the barometer one dummy SPI read (switches it from I²C to SPI mode) and write I2C_I3C_disable = 1 in the IMU's IF_CFG register (03h). Until then each chip can mistake the other's traffic for I²C.
 - Barometer interrupt: its INT pin is open-drain and disabled after reset. Enable the PC15 pull-up, or set INT to push-pull, before using it.
 - Flash: this variant has quad mode permanently enabled, so pins 3 and 7 are data pins and are only pulled up.
 - Buzzer: BZ1 is a passive buzzer and makes no sound from a steady level. Drive PB6 with a 2.7 kHz, 50 % square wave (TIM4_CH1) to sound it and hold PB6 low to silence it; a steady high leaves about 240 mA flowing in the coil. The power-on beep is a short burst at start-up. BZ1 runs from the 3V8 rail through Q2, with D8 across it.
-- LEDs: D7 (yellow) is hardware-only and lit whenever 3V3 is up. D5 (green) is hardware-only and lit when the servo rail is on. D4 (red, PC13 active low) is the only firmware LED and carries status and USB weather-file upload indication.
+- LEDs: D7 (yellow) is hardware-only and lit whenever 3V3 is up. D5 (green) is hardware-only and lit when the servo rail is on. D4 (red, PC13 active low) is the only firmware LED and shows whether the board is recording, or has a sensor or memory fault. The USB weather-file upload it was also meant to show has not been built.
 
 ## 6. Audit status (2026-11-26)
 
@@ -222,7 +222,7 @@ J2 USB VBUS ──────────────────────�
 - **Board weight:** bare board 5.4 g at 0.8 mm (6.6 g at 1.0 mm, 10.3 g at 1.6 mm), calculated from the copper on each layer. Parts are about 6 g (radio 1.35 g and inductor 0.45 g from datasheets, the rest estimated), so the assembled board is about 11.4 g, give or take 0.8 g. That is about 1.4 g over the 10 g target. This was accepted on 2026-11-26. With the 19–20 g XT30 battery the electronics come to about 31 g against the 30 g budget; the 15 g JST battery would fit. The overage comes from the 45 × 75 mm outline (40 × 60 mm would not route) and the buzzer (0.5–1 g). Weigh the real board.
 - **0.8 mm assembly:** JLCPCB lists 0.8–1.6 mm for Economic and no thickness limit for Standard assembly. Two-sided assembly needs Standard, which lists a 70 × 70 mm minimum with edge rails, so order with JLCPCB-added rails or JLCPCB panelisation (see the [fabrication notes](../fabrication/README.md)).
 - **Stock:** all 45 BOM lines were in stock at JLCPCB on 2026-11-26 (lowest: L1 1,204, radio 1,310, MCU 2,698).
-- **TARC 2027 rule 4.11:** no externally generated signal may be used after liftoff; autonomous onboard control is allowed. Firmware must ignore any radio uplink after liftoff. Downlink telemetry is not mentioned in the rules. Rule 4.2 says custom circuit boards must be designed by students.
+- **TARC 2027 rule 4.11:** no externally generated signal may be used after liftoff; autonomous onboard control is allowed. Firmware must ignore any radio uplink after liftoff. Downlink telemetry is allowed (confirmed by the team, 2026-12-16), because nothing is sent up to the rocket. Rule 4.2 says custom circuit boards must be designed by students.
 
 ### Still to check on the bench
 
@@ -230,4 +230,4 @@ J2 USB VBUS ──────────────────────�
 - **Servo rail start-up:** confirm the rail starts cleanly with all four servos connected.
 - **Radio antenna:** the Ebyte manual says only that IPEX and the stamp hole are "optional". This design uses the IPEX socket; confirm on the module that it is live.
 - **Battery lead:** XT30 is keyed, but check a meter reads + on the pin marked + before first power-up (Q1 protects the board if a pack is wired backwards).
-- **No fuse or power switch on the board.** Use a switch or arming plug in the battery lead.
+- **No fuse or power switch on the board.** Use a switch in the battery lead, or the battery plug itself. **Pending:** the team decides which (see `parts-to-order.md`).
