@@ -1,10 +1,10 @@
 # Fluxion Flight Computer: Hardware
 
-[![KiCad checks](https://github.com/Zynecal/fluxion_hardware/actions/workflows/kicad.yml/badge.svg)](https://github.com/Zynecal/fluxion_hardware/actions/workflows/kicad.yml)
+[![KiCad checks](https://github.com/avrockets/fluxion_hardware/actions/workflows/kicad.yml/badge.svg)](https://github.com/avrockets/fluxion_hardware/actions/workflows/kicad.yml)
 
 Fluxion is a 45 × 75 mm flight computer for model rockets, built for the AV Rocketry Team's 2026–2027 TARC season. It measures motion and air pressure, records the flight, drives four servos and carries a 900 MHz LoRa radio.
 
-This repository holds the board design. The code that runs on it is in [fluxion_firmware](https://github.com/Zynecal/fluxion_firmware).
+This repository holds the board design. The code that runs on it is in [fluxion_firmware](https://github.com/avrockets/fluxion_firmware).
 
 ![Fluxion board, 3D render](docs/images/board-angle.png)
 
